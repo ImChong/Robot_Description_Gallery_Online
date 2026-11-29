@@ -7,6 +7,7 @@
  * web/vendor/ and resolved through the import map in web/index.html.
  * Re-run this after bumping three or urdf-loader in package.json.
  */
+import { execFileSync } from 'node:child_process';
 import { mkdirSync, copyFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -75,7 +76,8 @@ Geist and Geist Mono (geist/Geist-Variable.woff2, geist/GeistMono-Variable.woff2
   SIL Open Font License 1.1 — see geist/OFL.txt
   https://github.com/vercel/geist-font
 
-All are unmodified copies of the published npm packages; see VERSIONS.json
+The USDA parser carries the local patch in scripts/patches/usda-multipart.patch.
+Other npm files are unmodified copies of the published packages; see VERSIONS.json
 for the exact versions and regenerate with \`npm run vendor\` — except Geist,
 which is committed as-is rather than copied from node_modules: its npm package
 declares Next.js as a peer dependency, and this site has no use for Next.js.
@@ -101,6 +103,10 @@ for (const [from, to] of files) {
   copyFileSync(src, dst);
   console.log(`vendored ${to}`);
 }
+
+// Reapply the Gallery's local USDA compatibility fix to the pristine copy.
+execFileSync('git', ['apply', '--whitespace=nowarn',
+  join(root, 'scripts/patches/usda-multipart.patch')], { cwd: root, stdio: 'inherit' });
 
 // Record which upstream versions the vendored copies came from.
 const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
