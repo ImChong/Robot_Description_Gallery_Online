@@ -223,6 +223,50 @@ for (const [suffix, units, scale] of [
   CASES.push({ name: 'usd-' + suffix, kind: 'USD', model: name, pick: file, joints: 0, height: 0.30, files: { [file]: text } });
 }
 
+// An exporter-style link below a Scope, with two distinct mesh siblings.
+// Both forms must place the same geometry, not attach a copy to the root.
+for (const [kind, ops] of [
+  ['ops', `double3 xformOp:translate = (0.4, 0.2, 0.3)
+            quatd xformOp:orient = (0.7071067811865476, 0, 0, 0.7071067811865476)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]`],
+  ['matrix', 'matrix4d xformOp:transform = ((0, 1, 0, 0), (-1, 0, 0, 0), (0, 0, 1, 0), (0.4, 0.2, 0.3, 1))'],
+]) {
+  const model = `multipart_${kind}`;
+  const file = `${model}.usda`;
+  CASES.push({
+    name: `usd-${model}`, kind: 'USD', model, pick: file, joints: 0, height: 0.4, visualMeshes: 2,
+    usdVertices: { first: [0.4, 0.3, 0.3], second: [0.4, 0.5, 0.3] },
+    files: { [file]: `#usda 1.0
+(
+    upAxis = "Z"
+    metersPerUnit = 1
+)
+def Xform "root"
+{
+    def Scope "Geometry"
+    {
+        def Xform "link"
+        {
+            ${ops}
+            def Mesh "first"
+            {
+                int[] faceVertexCounts = [3]
+                int[] faceVertexIndices = [0, 1, 2]
+                point3f[] points = [(0, 0, 0), (0.1, 0, 0), (0, 0.2, 0.2)]
+            }
+            def Mesh "second"
+            {
+                int[] faceVertexCounts = [3]
+                int[] faceVertexIndices = [0, 1, 2]
+                point3f[] points = [(0, 0, 0), (0.3, 0, 0), (0, 0.1, 0.4)]
+            }
+        }
+    }
+}
+` },
+  });
+}
+
 const browser = await launchBrowser();
 const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
 page.on('pageerror', (error) => {
@@ -300,6 +344,28 @@ for (const testCase of CASES) {
     throw new Error(
       `${testCase.name}: ${staged.sliders} joint sliders, wanted ${testCase.joints}`,
     );
+  }
+
+  if (testCase.usdVertices) {
+    const vertices = await page.evaluate(async (source) => {
+      const { USDLoader } = await import('three/addons/loaders/USDLoader.js');
+      const { Vector3 } = await import('three');
+      const model = new USDLoader().parse(source);
+      model.updateMatrixWorld(true);
+      const meshes = [];
+      model.traverse((mesh) => {
+        if (!mesh.isMesh) return;
+        const position = mesh.geometry.getAttribute('position');
+        meshes.push([mesh.name, mesh.localToWorld(new Vector3().fromBufferAttribute(position, 1)).toArray()]);
+      });
+      return meshes;
+    }, testCase.files[testCase.pick]);
+    for (const [name, expected] of Object.entries(testCase.usdVertices)) {
+      const coords = vertices.filter(([mesh]) => mesh === name);
+      if (coords.length !== 1 || coords[0][1].some((v, i) => Math.abs(v - expected[i]) > 1e-6)) {
+        throw new Error(`${testCase.name}: ${name} world vertex should be ${expected}; found ${JSON.stringify(vertices)}`);
+      }
+    }
   }
 
   // MJCF's visual and collision geom groups are alternative views: choosing

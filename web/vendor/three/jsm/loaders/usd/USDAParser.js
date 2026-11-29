@@ -3,10 +3,12 @@ import {
 	BufferGeometry,
 	ClampToEdgeWrapping,
 	Group,
+	Matrix4,
 	NoColorSpace,
 	Mesh,
 	MeshPhysicalMaterial,
 	MirroredRepeatWrapping,
+	Quaternion,
 	RepeatWrapping,
 	SRGBColorSpace,
 	TextureLoader,
@@ -131,7 +133,7 @@ class USDAParser {
 
 			}
 
-			return findGeometry( data );
+			return undefined;
 
 		}
 
@@ -674,49 +676,93 @@ class USDAParser {
 
 		}
 
-		function buildObject( data ) {
+		// USD's op order lists transforms from least to most local. Multiply
+		// Three.js matrices in that order; USD's row-vector matrix values
+		// already have the matching column-major layout for fromArray().
+		function applyTransform( data, object ) {
 
-			const geometry = buildGeometry( findMeshGeometry( data ) );
-			const material = buildMaterial( findMeshMaterial( data ) );
+			const order = data[ 'uniform token[] xformOpOrder' ] ??
+				( 'matrix4d xformOp:transform' in data ? '["xformOp:transform"]' : '[]' );
+			for ( const [, token] of order.matchAll( /"([^"]+)"/g ) ) {
 
-			const mesh = geometry ? new Mesh( geometry, material ) : new Object3D();
+				const inverse = token.startsWith( '!invert!' );
+				const key = inverse ? token.slice( '!invert!'.length ) : token;
+				if ( ! key.startsWith( 'xformOp:' ) ) continue;
 
-			if ( 'matrix4d xformOp:transform' in data ) {
+				const attr = Object.keys( data ).find( name => name.endsWith( ' ' + key ) );
+				if ( ! attr ) continue;
 
-				const array = JSON.parse( '[' + data[ 'matrix4d xformOp:transform' ].replace( /[()]*/g, '' ) + ']' );
+				const values = data[ attr ].replace( /[()]/g, '' ).split( ',' ).map( Number );
+				if ( ! values.every( Number.isFinite ) ) continue;
 
-				mesh.matrix.fromArray( array );
-				mesh.matrix.decompose( mesh.position, mesh.quaternion, mesh.scale );
+				const op = new Matrix4();
+				const type = key.split( ':' )[ 1 ];
+				if ( type === 'transform' && values.length === 16 ) {
+
+					op.fromArray( values );
+
+				} else if ( type === 'translate' && values.length === 3 ) {
+
+					op.makeTranslation( ...values );
+
+				} else if ( type === 'scale' && values.length === 3 ) {
+
+					op.makeScale( ...values );
+
+				} else if ( type === 'orient' && values.length === 4 ) {
+
+					const [ w, x, y, z ] = values;
+					op.makeRotationFromQuaternion( new Quaternion( x, y, z, w ).normalize() );
+
+				} else {
+
+					continue;
+
+				}
+
+				if ( inverse ) {
+
+					if ( op.determinant() === 0 ) continue;
+					op.invert();
+
+				}
+
+				object.matrix.multiply( op );
 
 			}
 
-			return mesh;
+			// Preserve the composed transform, including shear from ordered ops.
+			object.matrixAutoUpdate = false;
 
 		}
 
-		function buildHierarchy( data, group ) {
+		function buildHierarchy( data, group, inheritedMaterial ) {
 
 			for ( const name in data ) {
 
-				if ( name.startsWith( 'def Scope' ) ) {
+				const match = /^def (Scope|Xform|Mesh) "([^"]+)"/.exec( name );
+				if ( ! match ) continue;
 
-					buildHierarchy( data[ name ], group );
+				const [, kind, primName] = match;
+				const prim = data[ name ];
+				const boundMaterial = 'rel material:binding' in prim ?
+					findMeshMaterial( prim ) ?? inheritedMaterial : inheritedMaterial;
+				if ( kind === 'Scope' ) {
 
-				} else if ( name.startsWith( 'def Xform' ) ) {
-
-					const mesh = buildObject( data[ name ] );
-
-					if ( /def Xform "(\w+)"/.test( name ) ) {
-
-						mesh.name = /def Xform "(\w+)"/.exec( name )[ 1 ];
-
-					}
-
-					group.add( mesh );
-
-					buildHierarchy( data[ name ], mesh );
+					buildHierarchy( prim, group, boundMaterial );
+					continue;
 
 				}
+
+				// Inline geometry belongs to its Mesh prim, not the first
+				// ancestor Xform that happens to contain it. Preserve the
+				// loader's existing single-mesh packaged-reference handling.
+				const geometry = buildGeometry( kind === 'Mesh' ? prim : findMeshGeometry( prim ) );
+				const object = geometry ? new Mesh( geometry, buildMaterial( boundMaterial ?? findMeshMaterial( prim ) ) ) : new Object3D();
+				object.name = primName;
+				applyTransform( prim, object );
+				group.add( object );
+				buildHierarchy( prim, object, boundMaterial );
 
 			}
 
