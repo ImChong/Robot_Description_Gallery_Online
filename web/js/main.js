@@ -4,7 +4,7 @@ import { Gallery } from './gallery.js';
 import { Detail } from './detail.js';
 import { applyChrome, detectLang, setLang, lang, t, pageTitle, LANGS } from './i18n.js';
 import { icon, paintIcons } from './icons.js';
-import { theme, toggleTheme } from './theme.js';
+import { onThemeChange, theme, toggleTheme } from './theme.js';
 import { applyCustomLang, customEntry, setupCustomPicker } from './custom.js';
 import { Compare } from './compare.js';
 
@@ -85,17 +85,17 @@ function writeHash(state) {
  */
 function setupTheme() {
   const button = document.getElementById('theme-toggle');
+  const iconSlot = button.querySelector('.theme-icon-slot') || button;
   const root = document.documentElement;
   const render = () => {
     // Show the theme you would switch *to*.
-    button.innerHTML = icon(theme() === 'light' ? 'moon' : 'sun');
+    iconSlot.innerHTML = icon(theme() === 'light' ? 'moon' : 'sun');
   };
   const flip = () => {
     toggleTheme();
     render();
   };
-  render();
-  button.addEventListener('click', () => {
+  const triggerThemeToggle = () => {
     let reduced = false;
     try {
       reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -113,8 +113,8 @@ function setupTheme() {
     const radius = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
     // The page's own motion tokens, so the reveal moves like everything else.
     const style = getComputedStyle(root);
-    const duration = Number.parseFloat(style.getPropertyValue('--dur-move')) || 500;
-    const easing = style.getPropertyValue('--ease').trim() || 'ease-out';
+    const duration = Number.parseFloat(style.getPropertyValue('--dur-theme')) || 560;
+    const easing = style.getPropertyValue('--ease-enter').trim() || 'cubic-bezier(0.22, 1, 0.36, 1)';
     // css/app.css turns colour transitions off for the length of the switch:
     // with them on, the new page would still be fading when it is revealed,
     // and the edge of the circle would read grey.
@@ -131,6 +131,15 @@ function setupTheme() {
         /* skipped: `flip` has already switched the theme */
       });
     transition.finished.finally(() => root.classList.remove('is-theme-switching'));
+  };
+  render();
+  onThemeChange(render);
+  button.addEventListener('click', triggerThemeToggle);
+  window.addEventListener('keydown', (event) => {
+    if (event.ctrlKey && event.shiftKey && !event.altKey && !event.metaKey && event.key.toLowerCase() === 'l') {
+      event.preventDefault();
+      triggerThemeToggle();
+    }
   });
 }
 
@@ -151,17 +160,17 @@ function setupSponsor() {
     if (typeof dialog.close === 'function') dialog.close();
     else dialog.removeAttribute('open');
   });
-  // Clicking the backdrop closes it. The backdrop is not a node of its own, so
-  // the test is the pointer against the dialog's box — `event.target === dialog`
-  // would also fire on the dialog's own padding and close it from the inside.
-  dialog.addEventListener('click', (event) => {
-    const box = dialog.getBoundingClientRect();
-    const outside =
-      event.clientX < box.left || event.clientX > box.right ||
-      event.clientY < box.top || event.clientY > box.bottom;
-    // A keyboard-driven click reports (0, 0) and is never the backdrop.
-    if (outside && (event.clientX || event.clientY)) dialog.close();
-  });
+  // Fallback light-dismiss for browsers without `closedby="any"` (e.g. Safari).
+  if (!('closedBy' in HTMLDialogElement.prototype)) {
+    dialog.addEventListener('click', (event) => {
+      if (event.target !== dialog) return;
+      const box = dialog.getBoundingClientRect();
+      const outside =
+        event.clientX < box.left || event.clientX > box.right ||
+        event.clientY < box.top || event.clientY > box.bottom;
+      if (outside && (event.clientX || event.clientY)) dialog.close();
+    });
+  }
 }
 
 /**

@@ -10,6 +10,11 @@
 const KEY = 'cl-theme';
 const EVENT = 'cl-theme-change';
 
+function syncThemeMeta(value) {
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute('content', value === 'light' ? '#f5f4f0' : '#0a0b0d');
+}
+
 /** @returns {'dark'|'light'} */
 export function theme() {
   return document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
@@ -19,6 +24,7 @@ export function theme() {
 export function setTheme(next) {
   const value = next === 'light' ? 'light' : 'dark';
   document.documentElement.setAttribute('data-theme', value);
+  syncThemeMeta(value);
   try {
     localStorage.setItem(KEY, value);
   } catch {
@@ -31,6 +37,16 @@ export function setTheme(next) {
 export function toggleTheme() {
   return setTheme(theme() === 'light' ? 'dark' : 'light');
 }
+
+// Keep theme in sync when switched from another tab (e.g. imchong.github.io).
+window.addEventListener('storage', (event) => {
+  if (event.key !== KEY) return;
+  const value = event.newValue === 'light' ? 'light' : 'dark';
+  if (theme() === value) return;
+  document.documentElement.setAttribute('data-theme', value);
+  syncThemeMeta(value);
+  window.dispatchEvent(new CustomEvent(EVENT, { detail: value }));
+});
 
 /**
  * @param {(theme: 'dark'|'light') => void} handler

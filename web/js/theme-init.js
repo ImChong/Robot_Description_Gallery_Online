@@ -10,12 +10,14 @@
 (function () {
   var root = document.documentElement;
   try {
-    // An explicit choice wins; until there is one, the system's preference
-    // decides, and dark is the answer where it says nothing.
+    // An explicit choice wins; otherwise default to Obsidian Dark to match imchong.github.io.
     var saved = localStorage.getItem('cl-theme');
-    var system =
-      window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
-    root.setAttribute('data-theme', saved === 'light' || saved === 'dark' ? saved : system);
+    var theme = saved === 'light' || saved === 'dark' ? saved : 'dark';
+    root.setAttribute('data-theme', theme);
+    var themeMeta = document.querySelector('meta[name="theme-color"]');
+    if (themeMeta) {
+      themeMeta.setAttribute('content', theme === 'light' ? '#f5f4f0' : '#0a0b0d');
+    }
     var lang = localStorage.getItem('cl-lang');
     if (lang !== 'zh' && lang !== 'en') {
       lang = /\bzh\b|zh-/i.test((navigator.languages || [navigator.language || 'en']).join(','))

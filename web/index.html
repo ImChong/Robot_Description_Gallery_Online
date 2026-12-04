@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh" class="i18n-pending">
+<html lang="zh" data-theme="dark" class="i18n-pending">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -8,8 +8,7 @@
 <meta name="description" content="Browse, preview and compare open source robot descriptions and 3D models in URDF, MJCF, USD and more, loaded directly from pinned upstream repositories.">
 <link rel="canonical" href="https://imchong.github.io/Robot_Description_Gallery_Online/web/">
 <link rel="icon" href="./favicon.svg" type="image/svg+xml">
-<meta name="theme-color" content="#181818" media="(prefers-color-scheme: dark)">
-<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0a0b0d">
 <!-- What a shared link unfurls into. Absolute URLs: a crawler does not resolve
      them against the page. -->
 <meta property="og:type" content="website">
@@ -28,6 +27,7 @@
 <!-- The one face every line of the page is set in; fetched before the
      stylesheet asks for it, so the swap lands before first paint. -->
 <link rel="preload" href="./vendor/geist/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="./vendor/geist/GeistMono-Variable.woff2" as="font" type="font/woff2" crossorigin>
 <script src="./js/theme-init.js"></script>
 <link rel="stylesheet" href="./css/app.css">
 <script type="importmap">
@@ -51,11 +51,11 @@
 
 <header class="site-header">
   <div class="header-inner">
-    <a href="./" class="site-title" data-i18n-aria-label="site.home"><svg class="site-mark" viewBox="0 0 256 256" aria-hidden="true" focusable="false"><rect width="256" height="256" rx="60" fill="currentColor"/><g transform="translate(44 44) scale(0.65625)" fill="none" stroke="#fff" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"><path d="M128 28L216 78V178L128 228L40 178V78Z"/><path d="M40 78L128 128L216 78"/><path d="M128 128V228"/><circle cx="128" cy="128" r="22" fill="#fff" stroke="none"/></g></svg><span class="site-title-text">Robot Description Gallery Online | 机器人3D模型在线合集</span></a>
+    <a href="./" class="site-title" data-i18n-aria-label="site.home"><svg class="site-mark" viewBox="0 0 256 256" aria-hidden="true" focusable="false"><rect width="256" height="256" rx="28" fill="currentColor"/><g transform="translate(44 44) scale(0.65625)" fill="none" class="site-mark-stroke" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"><path d="M128 28L216 78V178L128 228L40 178V78Z"/><path d="M40 78L128 128L216 78"/><path d="M128 128V228"/><circle cx="128" cy="128" r="22" class="site-mark-dot" stroke="none"/></g></svg><span class="site-title-text">Robot Description Gallery Online | 机器人3D模型在线合集</span></a>
     <div class="header-right">
       <!-- Two labels, one link: the word on wide screens, the mark on phones,
            where the row has no room for it as text (see css/app.css). -->
-      <a href="https://github.com/ImChong/Robot_URDF_Gallery_Online" class="github-link" target="_blank" rel="noopener noreferrer" aria-label="View source on GitHub">
+      <a href="https://github.com/ImChong/Robot_Description_Gallery_Online" class="github-link" target="_blank" rel="noopener noreferrer" aria-label="View source on GitHub">
         <svg class="github-mark" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.65 7.65 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.03 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
         <span class="github-label">GitHub</span>
       </a>
@@ -67,7 +67,7 @@
         <span class="lang-label">中文</span>
       </button>
       <button id="theme-toggle" class="theme-toggle" data-i18n-title="theme.toggle" data-i18n-aria-label="theme.toggle"
-              aria-label="Switch theme"><svg class="icon" viewBox="0 0 256 256" aria-hidden="true" focusable="false"><path d="M120,40V16a8,8,0,0,1,16,0V40a8,8,0,0,1-16,0Zm72,88a64,64,0,1,1-64-64A64.07,64.07,0,0,1,192,128Zm-16,0a48,48,0,1,0-48,48A48.05,48.05,0,0,0,176,128ZM58.34,69.66A8,8,0,0,0,69.66,58.34l-16-16A8,8,0,0,0,42.34,53.66Zm0,116.68-16,16a8,8,0,0,0,11.32,11.32l16-16a8,8,0,0,0-11.32-11.32ZM192,72a8,8,0,0,0,5.66-2.34l16-16a8,8,0,0,0-11.32-11.32l-16,16A8,8,0,0,0,192,72Zm5.66,114.34a8,8,0,0,0-11.32,11.32l16,16a8,8,0,0,0,11.32-11.32ZM48,128a8,8,0,0,0-8-8H16a8,8,0,0,0,0,16H40A8,8,0,0,0,48,128Zm80,80a8,8,0,0,0-8,8v24a8,8,0,0,0,16,0V216A8,8,0,0,0,128,208Zm112-88H216a8,8,0,0,0,0,16h24a8,8,0,0,0,0-16Z"/></svg></button>
+              aria-label="Switch theme"><span class="theme-icon-slot" aria-hidden="true"></span><kbd class="kbd-hint" aria-hidden="true">^⇧L</kbd></button>
       <!-- Last in the row: the one control here that asks something of the
            visitor rather than changing how the page reads. -->
       <button id="sponsor-toggle" class="sponsor-toggle" type="button"
@@ -81,59 +81,50 @@
 <!-- ------------------------------- gallery ------------------------------- -->
 <main id="view-gallery" class="view">
   <section class="hero">
-    <h1 data-i18n="hero.title">机器人3D模型在线合集</h1>
-    <p data-i18n="hero.lede">浏览、预览和对比 URDF、MJCF、USD 等开源机器人描述文件与 3D 模型。所有资源均从固定版本的
-      上游仓库直接加载，来源清晰，本站不重复托管。</p>
-    <!-- One line of counters, read as "76 robots" — the label follows its
-         number on screen (css/app.css reorders them) while the markup keeps
-         the term-before-definition order a <dl> is defined by. -->
-    <dl class="hero-stats">
-      <div><dt data-i18n="stats.robots">Robots</dt><dd id="stat-robots">—</dd></div>
-      <div><dt data-i18n="stats.makers">Makers</dt><dd id="stat-makers">—</dd></div>
-      <div><dt data-i18n="stats.categories">Categories</dt><dd id="stat-categories">—</dd></div>
-      <div><dt data-i18n="stats.repos">Upstream repos</dt><dd id="stat-repos">—</dd></div>
-    </dl>
-
-    <!-- The two things this gallery does besides being browsed: read a URDF
-         off your own disk, and read several of the hosted ones as numbers.
-         They are peers — one is not a footnote of the other — so they stand
-         side by side on one row rather than in two stacked blocks, each over
-         a single line of fine print of its own. That fine print is the
-         smallest type on the page but never behind a click: the visitor
-         decides whether to hand over a file, or whether a comparison is worth
-         opening, while reading it. -->
-    <div class="hero-actions">
-      <!-- Not at the end of the grid: the visitor who has their own URDF open
-           in a folder should not have to scroll past 99 robots to find out
-           this is possible. The promise about where the files go is next to
-           the button, not only inside the dialog it opens. -->
-      <div class="hero-action">
-        <button id="custom-open" class="primary-btn">
-          <svg class="icon" viewBox="0 0 256 256" aria-hidden="true" focusable="false"><path d="M224,144v64a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V144a8,8,0,0,1,16,0v56H208V144a8,8,0,0,1,16,0ZM93.66,77.66,120,51.31V144a8,8,0,0,0,16,0V51.31l26.34,26.35a8,8,0,0,0,11.32-11.32l-40-40a8,8,0,0,0-11.32,0l-40,40A8,8,0,0,0,93.66,77.66Z"/></svg>
-          <span data-i18n="custom.cta">预览我自己的 URDF</span>
-        </button>
-        <!-- The way back to a model already previewed takes the line directly
-             under the button, above the promise: it is the same action as the
-             button, only for a file this visitor has already handed over, so
-             the two doors read as one block and the fine print below covers
-             both of them. -->
-        <p class="hero-action-current" id="custom-current" hidden></p>
-        <p class="hero-action-note">
-          <svg class="icon" viewBox="0 0 256 256" aria-hidden="true" focusable="false"><path d="M208,80H176V56a48,48,0,0,0-96,0V80H48A16,16,0,0,0,32,96V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V96A16,16,0,0,0,208,80ZM96,56a32,32,0,0,1,64,0V80H96ZM208,208H48V96H208V208Z"/></svg>
-          <span data-i18n="custom.heroNote"></span>
-        </p>
+    <div class="hero-frame">
+      <div class="hero-primary">
+        <div>
+          <p class="hero-kicker" data-i18n="hero.kicker">[00] 开源机器人描述模型 · URDF / MJCF / USD</p>
+          <h1 data-i18n="hero.title">机器人3D模型在线合集</h1>
+          <p class="hero-lede" data-i18n="hero.lede">浏览、预览和对比 URDF、MJCF、USD 等开源机器人描述文件与 3D 模型。所有资源均从固定版本的
+            上游仓库直接加载，来源清晰，本站不重复托管。</p>
+        </div>
       </div>
 
-      <!-- Not one robot at a time but several of one kind at once. A visitor
-           who came to choose between two machines should not have to open both
-           of them to discover that they can be put side by side. -->
-      <div class="hero-action">
-        <a class="ghost-btn hero-compare-btn" href="#compare=1">
-          <svg class="icon" viewBox="0 0 256 256" aria-hidden="true" focusable="false"><path d="M224,200h-8V40a8,8,0,0,0-8-8H152a8,8,0,0,0-8,8V80H96a8,8,0,0,0-8,8v40H48a8,8,0,0,0-8,8v64H32a8,8,0,0,0,0,16H224a8,8,0,0,0,0-16ZM160,48h40V200H160ZM104,96h40V200H104ZM56,144H88v56H56Z"/></svg>
-          <span data-i18n="compare.cta">横向对比多台机器人</span>
-        </a>
-        <p class="hero-action-note" data-i18n="compare.heroNote"></p>
+      <div class="hero-actions-panel">
+        <div class="hero-panel-head">
+          <span class="hero-panel-kicker" data-i18n="hero.toolsKicker">快捷工具</span>
+          <span class="hero-panel-badge" data-i18n="hero.toolsBadge">本地解析 · 零上传</span>
+        </div>
+        <div class="hero-actions">
+          <div class="hero-action">
+            <button id="custom-open" class="primary-btn">
+              <svg class="icon" viewBox="0 0 256 256" aria-hidden="true" focusable="false"><path d="M224,144v64a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V144a8,8,0,0,1,16,0v56H208V144a8,8,0,0,1,16,0ZM93.66,77.66,120,51.31V144a8,8,0,0,0,16,0V51.31l26.34,26.35a8,8,0,0,0,11.32-11.32l-40-40a8,8,0,0,0-11.32,0l-40,40A8,8,0,0,0,93.66,77.66Z"/></svg>
+              <span data-i18n="custom.cta">预览我自己的 URDF</span>
+            </button>
+            <p class="hero-action-current" id="custom-current" hidden></p>
+            <p class="hero-action-note">
+              <svg class="icon" viewBox="0 0 256 256" aria-hidden="true" focusable="false"><path d="M208,80H176V56a48,48,0,0,0-96,0V80H48A16,16,0,0,0,32,96V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V96A16,16,0,0,0,208,80ZM96,56a32,32,0,0,1,64,0V80H96ZM208,208H48V96H208V208Z"/></svg>
+              <span data-i18n="custom.heroNote"></span>
+            </p>
+          </div>
+
+          <div class="hero-action">
+            <a class="ghost-btn hero-compare-btn" href="#compare=1">
+              <svg class="icon" viewBox="0 0 256 256" aria-hidden="true" focusable="false"><path d="M224,200h-8V40a8,8,0,0,0-8-8H152a8,8,0,0,0-8,8V80H96a8,8,0,0,0-8,8v40H48a8,8,0,0,0-8,8v64H32a8,8,0,0,0,0,16H224a8,8,0,0,0,0-16ZM160,48h40V200H160ZM104,96h40V200H104ZM56,144H88v56H56Z"/></svg>
+              <span data-i18n="compare.cta">横向对比多台机器人</span>
+            </a>
+            <p class="hero-action-note" data-i18n="compare.heroNote"></p>
+          </div>
+        </div>
       </div>
+
+      <dl class="hero-stats">
+        <div><dt data-i18n="stats.robots">Robots</dt><dd id="stat-robots">—</dd></div>
+        <div><dt data-i18n="stats.makers">Makers</dt><dd id="stat-makers">—</dd></div>
+        <div><dt data-i18n="stats.categories">Categories</dt><dd id="stat-categories">—</dd></div>
+        <div><dt data-i18n="stats.repos">Upstream repos</dt><dd id="stat-repos">—</dd></div>
+      </dl>
     </div>
   </section>
 
@@ -518,7 +509,7 @@
 <!-- ---------------------------- custom URDF ------------------------------ -->
 <!-- Nothing in here posts anywhere: js/custom.js reads local files with the
      File API, or fetches a pasted public link directly from GitHub. -->
-<dialog id="custom-dialog" class="custom-dialog" aria-labelledby="custom-dialog-title">
+<dialog id="custom-dialog" class="custom-dialog" closedby="any" aria-labelledby="custom-dialog-title">
   <div class="custom-head">
     <h2 id="custom-dialog-title" data-i18n="custom.title">预览我自己的 URDF</h2>
     <button type="button" class="dialog-close" id="custom-cancel"
@@ -575,7 +566,7 @@
 <!-- ------------------------------ sponsor -------------------------------- -->
 <!-- The same WeChat code as on Robot_Learning_Paper_Notebooks; nothing here
      talks to a payment backend, it is one image behind a button. -->
-<dialog id="sponsor-dialog" class="sponsor-dialog" aria-labelledby="sponsor-dialog-title">
+<dialog id="sponsor-dialog" class="sponsor-dialog" closedby="any" aria-labelledby="sponsor-dialog-title">
   <div class="custom-head">
     <h2 id="sponsor-dialog-title" data-i18n="sponsor.title">赞助我</h2>
     <button type="button" class="dialog-close" id="sponsor-close"

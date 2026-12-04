@@ -1041,6 +1041,17 @@ export function setupCustomPicker({ onPreview }) {
 
   el('custom-cancel').addEventListener('click', () => closeDialog(dialog));
   dialog.addEventListener('cancel', () => closeDialog(dialog));
+  // Fallback light-dismiss for browsers without `closedby="any"` (e.g. Safari).
+  if (!('closedBy' in HTMLDialogElement.prototype)) {
+    dialog.addEventListener('click', (event) => {
+      if (event.target !== dialog) return;
+      const box = dialog.getBoundingClientRect();
+      const outside =
+        event.clientX < box.left || event.clientX > box.right ||
+        event.clientY < box.top || event.clientY > box.bottom;
+      if (outside && (event.clientX || event.clientY)) closeDialog(dialog);
+    });
+  }
   refreshLang = () => {
     renderHeroCurrent();
     if (!dialog.open || !pending) return;

@@ -1,7 +1,22 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
-  <!-- The site's mark: a wireframe cube with a joint at its centre, white on
-       the accent. The tile follows the browser's own scheme, so it keeps its
-       contrast on a light tab strip as on a dark one. -->
-  <style>.plate { fill: #659eec; } @media (prefers-color-scheme: light) { .plate { fill: #2d74da; } }</style>
-  <rect width="256" height="256" rx="60" fill="#659eec" class="plate"/><g transform="translate(44 44) scale(0.65625)" fill="none" stroke="#fff" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"><path d="M128 28L216 78V178L128 228L40 178V78Z"/><path d="M40 78L128 128L216 78"/><path d="M128 128V228"/><circle cx="128" cy="128" r="22" fill="#fff" stroke="none"/></g>
+  <!-- The site's mark: a wireframe cube with a joint at its centre, on
+       Telemetry Blue. The tile and inner ink follow the browser's own scheme
+       so it keeps high contrast on both dark and light tab strips. -->
+  <style>
+    .plate { fill: #5ca4ff; }
+    .mark-stroke { stroke: #0a0b0d; }
+    .mark-dot { fill: #0a0b0d; stroke: none; }
+    @media (prefers-color-scheme: light) {
+      .plate { fill: #1947c2; }
+      .mark-stroke { stroke: #ffffff; }
+      .mark-dot { fill: #ffffff; }
+    }
+  </style>
+  <rect width="256" height="256" rx="28" fill="#5ca4ff" class="plate"/>
+  <g transform="translate(44 44) scale(0.65625)" fill="none" stroke="#0a0b0d" stroke-width="24" stroke-linecap="round" stroke-linejoin="round" class="mark-stroke">
+    <path d="M128 28L216 78V178L128 228L40 178V78Z"/>
+    <path d="M40 78L128 128L216 78"/>
+    <path d="M128 128V228"/>
+    <circle cx="128" cy="128" r="22" fill="#0a0b0d" stroke="none" class="mark-dot"/>
+  </g>
 </svg>
