@@ -1,22 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
-  <!-- The site's mark: a wireframe cube with a joint at its centre, on
-       Telemetry Blue. The tile and inner ink follow the browser's own scheme
-       so it keeps high contrast on both dark and light tab strips. -->
-  <style>
-    .plate { fill: #5ca4ff; }
-    .mark-stroke { stroke: #0a0b0d; }
-    .mark-dot { fill: #0a0b0d; stroke: none; }
-    @media (prefers-color-scheme: light) {
-      .plate { fill: #1947c2; }
-      .mark-stroke { stroke: #ffffff; }
-      .mark-dot { fill: #ffffff; }
-    }
-  </style>
-  <rect width="256" height="256" rx="28" fill="#5ca4ff" class="plate"/>
-  <g transform="translate(44 44) scale(0.65625)" fill="none" stroke="#0a0b0d" stroke-width="24" stroke-linecap="round" stroke-linejoin="round" class="mark-stroke">
-    <path d="M128 28L216 78V178L128 228L40 178V78Z"/>
-    <path d="M40 78L128 128L216 78"/>
-    <path d="M128 128V228"/>
-    <circle cx="128" cy="128" r="22" fill="#0a0b0d" stroke="none" class="mark-dot"/>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
+  <!-- Site mark (Proposal A): 3D wireframe cube + URDF origin triad on the shared obsidian favicon tile. -->
+  <rect x="1" y="1" width="30" height="30" rx="7" fill="#1c1e22" stroke="#3d414a" stroke-width="1.2"/>
+  <path d="M16 6.3L24.2 11.1V20.9L16 25.7L7.8 20.9V11.1Z" stroke="#f0f0ec" stroke-width="1.9" stroke-linejoin="round"/>
+  <path d="M7.8 11.1L16 16L24.2 11.1M16 16V25.7" stroke="#f0f0ec" stroke-opacity="0.32" stroke-width="1.35" stroke-linejoin="round"/>
+  <path d="M11.6 13.4L16 16L20.4 13.4M16 16V21" stroke="#5ca4ff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="16" cy="16" r="2.2" fill="#5ca4ff"/>
 </svg>

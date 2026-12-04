@@ -321,13 +321,13 @@ p { text-wrap: pretty; }
 .site-title:hover { color: var(--accent); }
 .site-title .site-mark {
   flex: 0 0 auto;
-  width: 24px;
-  height: 24px;
-  color: var(--accent);
+  width: 26px;
+  height: 26px;
+  color: currentColor;
   transition: color var(--transition);
 }
-.site-title .site-mark-stroke { stroke: var(--on-accent); }
-.site-title .site-mark-dot { fill: var(--on-accent); }
+.site-title .site-mark-accent-stroke { stroke: var(--accent); }
+.site-title .site-mark-accent-dot { fill: var(--accent); }
 .site-title-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 
 .header-right {
