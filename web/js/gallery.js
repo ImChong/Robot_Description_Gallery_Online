@@ -168,7 +168,7 @@ export class Gallery {
         `<strong>${this.state.query.trim().replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`)}</strong>`,
       );
     }
-    this.gridEl.innerHTML = this.groups.map((group) => this.section(group)).join('');
+    this.gridEl.innerHTML = this.groups.map((group, index) => this.section(group, index)).join('');
     this.gridEl.removeAttribute('aria-busy');
     this.observeReveal();
     this.syncMakerSpans();
@@ -190,12 +190,13 @@ export class Gallery {
     }
   }
 
-  section({ id, robots, makers }) {
+  section({ id, robots, makers }, index = 0) {
     const label = categoryLabel(id, this.data.categories);
+    const num = String(index + 1).padStart(2, '0');
     return `<section class="cat-section" id="cat-${id}" aria-labelledby="cat-${id}-h">
-      <h2 class="cat-heading" id="cat-${id}-h">${label}<span class="count">${robots.length}</span></h2>
+      <h2 class="cat-heading" id="cat-${id}-h"><span class="cat-index" aria-hidden="true">[${num}]</span><span>${label}</span><span class="count">${robots.length}</span></h2>
       <div class="maker-groups">
-        ${makers.map((group, index) => this.makerSection(id, group, index)).join('')}
+        ${makers.map((group, makerIndex) => this.makerSection(id, group, makerIndex)).join('')}
       </div>
     </section>`;
   }

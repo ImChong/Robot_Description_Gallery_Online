@@ -10,24 +10,29 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
+<meta name="theme-color" content="#0a0b0d">
 <title>Page not found · Robot Description Gallery Online</title>
 <link rel="icon" href="https://imchong.github.io/Robot_Description_Gallery_Online/web/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="https://imchong.github.io/Robot_Description_Gallery_Online/web/vendor/geist/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="https://imchong.github.io/Robot_Description_Gallery_Online/web/vendor/geist/GeistMono-Variable.woff2" as="font" type="font/woff2" crossorigin>
 <script>
   // The same keys the gallery itself reads (js/theme-init.js).
   (function () {
     var root = document.documentElement;
     try {
-      var theme = localStorage.getItem('cl-theme');
-      if (theme !== 'light' && theme !== 'dark') {
-        theme = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
-      }
+      var saved = localStorage.getItem('cl-theme');
+      var theme = saved === 'light' || saved === 'dark' ? saved : 'dark';
       root.setAttribute('data-theme', theme);
+      var meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute('content', theme === 'light' ? '#f5f4f0' : '#0a0b0d');
       var lang = localStorage.getItem('cl-lang');
       if (lang !== 'zh' && lang !== 'en') {
         lang = /\bzh\b|zh-/i.test((navigator.languages || [navigator.language || 'en']).join(',')) ? 'zh' : 'en';
       }
       root.setAttribute('lang', lang === 'zh' ? 'zh-CN' : 'en');
-    } catch (err) {}
+    } catch (err) {
+      root.setAttribute('data-theme', 'dark');
+    }
   })();
 </script>
 <style>
@@ -37,63 +42,150 @@
     font-weight: 100 900;
     font-display: swap;
   }
+  @font-face {
+    font-family: 'Geist Mono';
+    src: url('https://imchong.github.io/Robot_Description_Gallery_Online/web/vendor/geist/GeistMono-Variable.woff2') format('woff2');
+    font-weight: 100 900;
+    font-display: swap;
+  }
   :root {
     color-scheme: dark;
-    --bg: #181818; --text: #e8e8e4; --muted: #9b9a97; --faint: #7d7c79;
-    --accent: #659eec; --accent-hover: #89b5f0;
-    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --bg: #0a0b0d;
+    --surface: #111317;
+    --line: rgba(239, 239, 241, 0.11);
+    --ink: #efeff1;
+    --ink-muted: #8f949e;
+    --accent: #5ca4ff;
+    --accent-hover: #7bb7ff;
+    --on-accent: #0a0b0d;
+    --font-sans: 'Geist', 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', 'Microsoft YaHei', system-ui, sans-serif;
+    --font-mono: 'Geist Mono', 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', 'Microsoft YaHei', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+    --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   }
   [data-theme='light'] {
     color-scheme: light;
-    --bg: #ffffff; --text: #37352f; --muted: #787774; --faint: #94938f;
-    --accent: #2d74da; --accent-hover: #1a5bb8;
+    --bg: #f5f4f0;
+    --surface: #ffffff;
+    --line: rgba(17, 18, 20, 0.13);
+    --ink: #111214;
+    --ink-muted: #595b61;
+    --accent: #1947c2;
+    --accent-hover: #13399e;
+    --on-accent: #ffffff;
   }
-  * { box-sizing: border-box; margin: 0; }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
   html { background: var(--bg); }
   body {
-    min-height: 100vh; min-height: 100dvh;
-    display: grid; place-items: center;
-    padding: 48px 16px 64px;
-    color: var(--text);
-    font-family: 'Geist', 'PingFang SC', 'Noto Sans SC', 'Microsoft YaHei', system-ui, sans-serif;
-    font-size: 16px; line-height: 24px;
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 24px;
     -webkit-font-smoothing: antialiased;
   }
-  main { max-width: 480px; }
-  svg { display: block; width: 48px; height: 48px; color: var(--accent); }
-  .code { margin-top: 24px; color: var(--faint); font-size: 14px; line-height: 20px; font-variant-numeric: tabular-nums; }
+  .site-header {
+    height: 64px;
+    border-bottom: 1px solid var(--line);
+    background: var(--bg);
+  }
+  .header-inner {
+    max-width: 960px;
+    height: 100%;
+    margin: 0 auto;
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+  }
+  .site-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.9375rem;
+    line-height: 1.25rem;
+    font-weight: 500;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .site-title:hover { color: var(--accent); }
+  .site-title svg { width: 22px; height: 22px; color: var(--accent); flex-shrink: 0; }
+  main {
+    flex: 1 0 auto;
+    display: flex;
+    align-items: center;
+    width: 100%;
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 64px 24px 80px;
+  }
+  .not-found { max-width: 560px; }
+  .code {
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    color: var(--accent);
+    margin-bottom: 12px;
+  }
   h1 {
-    margin-top: 8px;
-    font-size: 30px; line-height: 36px; font-weight: 600; letter-spacing: -0.02em;
+    font-size: clamp(2rem, 3.6vw, 3rem);
+    line-height: 1.05;
+    font-weight: 500;
+    letter-spacing: -0.035em;
+    color: var(--ink);
     text-wrap: balance;
+    margin-bottom: 16px;
   }
-  p.lede { margin-top: 12px; color: var(--muted); text-wrap: pretty; }
+  html[lang^='zh'] h1 { letter-spacing: -0.02em; }
+  p.lede { color: var(--ink-muted); max-width: 60ch; text-wrap: pretty; }
   a.cta {
-    display: inline-flex; align-items: center; height: 40px; margin-top: 32px; padding: 8px 16px;
-    border-radius: 8px; background: var(--accent); color: #fff;
-    font-weight: 600; text-decoration: none;
-    transition: background 300ms var(--ease), transform 300ms var(--ease);
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    margin-top: 32px;
+    padding: 8px 20px;
+    border: 1px solid var(--accent);
+    border-radius: 2px;
+    background: var(--accent);
+    color: var(--on-accent);
+    font-weight: 500;
+    text-decoration: none;
+    transition: background-color 150ms var(--ease), border-color 150ms var(--ease), transform 90ms var(--ease);
   }
-  a.cta:hover { background: var(--accent-hover); }
-  a.cta:active { transform: scale(0.98); }
-  a.cta:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  a.cta:hover { background: var(--accent-hover); border-color: var(--accent-hover); color: var(--on-accent); }
+  a.cta:active { transform: scale(0.985); }
+  a.cta:focus-visible, .site-title:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   [lang^='zh'] .en, :not([lang^='zh']) > body .zh { display: none; }
 </style>
 </head>
 <body>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="site-title" href="https://imchong.github.io/Robot_Description_Gallery_Online/web/">
+      <svg viewBox="0 0 256 256" aria-hidden="true" focusable="false"><rect width="256" height="256" rx="28" fill="currentColor"/><g transform="translate(44 44) scale(0.65625)" fill="none" stroke="var(--on-accent)" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"><path d="M128 28L216 78V178L128 228L40 178V78Z"/><path d="M40 78L128 128L216 78"/><path d="M128 128V228"/><circle cx="128" cy="128" r="22" fill="var(--on-accent)" stroke="none"/></g></svg>
+      <span>← Robot Description Gallery Online | 机器人3D模型在线合集</span>
+    </a>
+  </div>
+</header>
 <main>
-  <svg viewBox="0 0 256 256" aria-hidden="true" focusable="false"><rect width="256" height="256" rx="60" fill="currentColor"/><g transform="translate(44 44) scale(0.65625)" fill="none" stroke="#fff" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"><path d="M128 28L216 78V178L128 228L40 178V78Z"/><path d="M40 78L128 128L216 78"/><path d="M128 128V228"/><circle cx="128" cy="128" r="22" fill="#fff" stroke="none"/></g></svg>
-  <p class="code">404</p>
-  <div class="en">
-    <h1>This page is not in the gallery</h1>
-    <p class="lede">The address may come from an older version of the site, or from a robot that has since moved. Every model in the collection is one step away.</p>
-    <a class="cta" href="https://imchong.github.io/Robot_Description_Gallery_Online/web/">Open the gallery</a>
-  </div>
-  <div class="zh">
-    <h1>合集里没有这个页面</h1>
-    <p class="lede">这个地址可能来自旧版网站，或者对应的机器人已经移动。合集里的全部模型都可以从首页找到。</p>
-    <a class="cta" href="https://imchong.github.io/Robot_Description_Gallery_Online/web/">打开合集</a>
-  </div>
+  <section class="not-found">
+    <p class="code">[404] NOT FOUND</p>
+    <div class="en">
+      <h1>This page is not in the gallery</h1>
+      <p class="lede">The address may come from an older version of the site, or from a robot that has since moved. Every model in the collection is one step away.</p>
+      <a class="cta" href="https://imchong.github.io/Robot_Description_Gallery_Online/web/">Open the gallery →</a>
+    </div>
+    <div class="zh">
+      <h1>合集里没有这个页面</h1>
+      <p class="lede">这个地址可能来自旧版网站，或者对应的机器人已经移动。合集里的全部模型都可以从首页找到。</p>
+      <a class="cta" href="https://imchong.github.io/Robot_Description_Gallery_Online/web/">打开合集 →</a>
+    </div>
+  </section>
 </main>
 </body>
 </html>
